@@ -1,4 +1,4 @@
-package nl.klrnbk.daan.appiecal.apps.calendar.service
+package nl.klrnbk.daan.appiecal.apps.calendar.api.service
 
 import nl.klrnbk.daan.appiecal.apps.calendar.datasource.CalendarCredentials
 import nl.klrnbk.daan.appiecal.apps.calendar.datasource.CalendarCredentialsRepository
@@ -7,14 +7,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
-
-/** Credentials with a readable token; never log or return this. */
-data class DavCredentials(
-    val authScope: String,
-    val authToken: String,
-    val homeSetUrl: String,
-    val calendarUrl: String?,
-)
 
 @Service
 class CalendarCredentialsService(

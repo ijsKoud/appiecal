@@ -1,8 +1,8 @@
-package nl.klrnbk.daan.appiecal.apps.calendar.api
+package nl.klrnbk.daan.appiecal.apps.calendar.api.controller
 
-import nl.klrnbk.daan.appiecal.apps.calendar.facade.CalendarFacade
-import nl.klrnbk.daan.appiecal.apps.calendar.facade.CredentialsFacade
-import nl.klrnbk.daan.appiecal.apps.calendar.facade.EventFacade
+import nl.klrnbk.daan.appiecal.apps.calendar.api.facade.CalendarFacade
+import nl.klrnbk.daan.appiecal.apps.calendar.api.facade.CredentialsFacade
+import nl.klrnbk.daan.appiecal.apps.calendar.api.facade.EventFacade
 import nl.klrnbk.security.SecurityAutoConfiguration
 import nl.klrnbk.spring.SpringAutoConfiguration
 import org.mockito.Mockito.verify

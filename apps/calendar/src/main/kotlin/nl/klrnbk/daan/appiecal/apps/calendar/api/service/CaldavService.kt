@@ -1,4 +1,4 @@
-package nl.klrnbk.daan.appiecal.apps.calendar.service
+package nl.klrnbk.daan.appiecal.apps.calendar.api.service
 
 import net.fortuna.ical4j.model.Calendar
 import nl.klrnbk.daan.appiecal.apps.calendar.api.models.CalendarListEntryResponse

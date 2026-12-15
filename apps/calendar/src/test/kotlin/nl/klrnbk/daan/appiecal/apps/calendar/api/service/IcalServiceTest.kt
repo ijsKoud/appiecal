@@ -1,4 +1,4 @@
-package nl.klrnbk.daan.appiecal.apps.calendar.service
+package nl.klrnbk.daan.appiecal.apps.calendar.api.service
 
 import java.time.ZonedDateTime
 import kotlin.test.Test

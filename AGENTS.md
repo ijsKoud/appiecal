@@ -11,7 +11,7 @@
 The services are empty. The old Spring Boot 3 code is in https://github.com/ijsKoud/appiecal-legacy under `src/`, and `docs/` describes that code. Port one service at a time.
 
 ## Conventions to keep
-- Request flow: `controller -> facade -> service -> client/repository`, in packages `api`, `clients`, `datasource`, `facade`, `service`, `helpers`.
+- Request flow: `controller -> facade -> service -> client/repository`, in packages `api/{controller,facade,service,models}`, `clients`, `datasource`, `helpers`, one class per file.
 - Controllers are thin, under `/v1/...`, with `@PreAuthorize("hasAuthority('SCOPE_klrnbk:appiecal')")`. Auth and Swagger come from `packages/security` and `packages/spring`.
 - `authentication.name` (the token subject) is the app user id passed into facades.
 - Auth header is `Authorization` with a `Bearer ` prefix.
