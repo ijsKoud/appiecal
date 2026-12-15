@@ -15,7 +15,9 @@ class UrlGuard(
     fun check(url: String): String {
         val uri = runCatching { URI(url) }.getOrNull()
         val host = uri?.host
-        if (host == null || !uri.scheme.equals("https", ignoreCase = true)) reject("must be an https URL")
+        // Plain http is for local and homelab servers, so it is tied to the same opt-in as private addresses.
+        val schemeOk = uri?.scheme.equals("https", ignoreCase = true) || (properties.caldavAllowPrivate && uri?.scheme.equals("http", ignoreCase = true))
+        if (host == null || !schemeOk) reject("must be an https URL")
         if (!properties.caldavAllowPrivate) {
             val addresses = runCatching { InetAddress.getAllByName(host) }.getOrElse { reject("host cannot be resolved") }
             if (addresses.any { it.isLoopbackAddress || it.isLinkLocalAddress || it.isSiteLocalAddress || it.isAnyLocalAddress }) {
