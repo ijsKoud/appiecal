@@ -32,15 +32,32 @@ private fun Element.all(
 
 private const val DAV = "DAV:"
 
-/** First `<href>` inside the wrapper property (current-user-principal or calendar-home-set), or the first href at all. */
-fun extractHref(xml: String): String? =
-    parse(xml).documentElement.all(DAV, "href").firstOrNull()?.textContent?.trim()?.ifEmpty { null }
+private const val CALDAV = "urn:ietf:params:xml:ns:caldav"
+
+/**
+ * The first `<href>` inside the named property element, e.g. `current-user-principal` (DAV:) or `calendar-home-set` (CalDAV).
+ * Not the first href of the response: that one is the URL we asked about.
+ */
+fun extractPropertyHref(
+    xml: String,
+    namespace: String,
+    property: String,
+): String? =
+    parse(xml)
+        .documentElement
+        .all(namespace, property)
+        .firstNotNullOfOrNull { it.all(DAV, "href").firstOrNull() }
+        ?.textContent
+        ?.trim()
+        ?.ifEmpty { null }
 
 /** Calendars that hold events, as (displayname, href). */
 fun extractVeventCalendars(xml: String): List<Pair<String, String>> =
     parse(xml).documentElement.all(DAV, "response").mapNotNull { r ->
-        val isCalendar = r.all(DAV, "resourcetype").any { it.getElementsByTagNameNS("urn:ietf:params:xml:ns:caldav", "calendar").length > 0 }
-        val supportsEvents = r.all("urn:ietf:params:xml:ns:caldav", "comp").any { it.getAttribute("name") == "VEVENT" }
+        val isCalendar = r.all(DAV, "resourcetype").any { it.getElementsByTagNameNS(CALDAV, "calendar").length > 0 }
+        // A calendar without a component set accepts every component (RFC 4791 5.2.3); many servers leave it out.
+        val components = r.all(CALDAV, "comp")
+        val supportsEvents = components.isEmpty() || components.any { it.getAttribute("name") == "VEVENT" }
         val href = r.all(DAV, "href").firstOrNull()?.textContent?.trim()
         if (!isCalendar || !supportsEvents || href == null) return@mapNotNull null
         (r.all(DAV, "displayname").firstOrNull()?.textContent?.ifBlank { null } ?: href) to href
