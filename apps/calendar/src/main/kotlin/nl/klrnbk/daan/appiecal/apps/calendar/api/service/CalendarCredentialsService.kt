@@ -17,6 +17,7 @@ class CalendarCredentialsService(
     @Transactional
     fun save(
         userId: String,
+        provider: String,
         authScope: String,
         authToken: String,
         baseUrl: String,
@@ -28,6 +29,7 @@ class CalendarCredentialsService(
             CalendarCredentials(
                 id = existing?.id ?: java.util.UUID.randomUUID().toString(),
                 userId = userId,
+                provider = provider,
                 authScope = authScope,
                 authToken = encryption.encrypt(authToken),
                 baseUrl = baseUrl,
@@ -42,7 +44,7 @@ class CalendarCredentialsService(
 
     fun isLinked(userId: String) = repository.findByUserId(userId) != null
 
-    fun get(userId: String): DavCredentials {
+    fun get(userId: String): LinkedAccount {
         val row = repository.findByUserId(userId) ?: throw ResponseStatusException(HttpStatus.FORBIDDEN, "No CalDAV account is linked yet")
         val token =
             try {
@@ -51,7 +53,7 @@ class CalendarCredentialsService(
                 // Wrong key or damaged data: tell the user to link again, keep details out of the response.
                 throw ResponseStatusException(HttpStatus.CONFLICT, "Stored CalDAV credentials cannot be read; link the account again", e)
             }
-        return DavCredentials(row.authScope, token, row.calendarHomeSetUrl, row.calendarUrl)
+        return LinkedAccount(row.provider, row.authScope, token, row.calendarHomeSetUrl, row.calendarUrl)
     }
 
     @Transactional

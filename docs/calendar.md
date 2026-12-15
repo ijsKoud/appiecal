@@ -6,7 +6,7 @@ All routes need `Authorization: Bearer <token>` with the scope `klrnbk:appiecal`
 
 | Route | What |
 |---|---|
-| `POST /v1/credentials/link` | JSON `{baseUrl, authScope, authToken}`. Checks the credentials by discovering the principal and calendar home, then stores them encrypted. Replaces an existing link. |
+| `POST /v1/credentials/link` | JSON `{baseUrl, authScope, authToken}` and an optional `provider` (default `caldav`). Checks the credentials by discovering the principal and calendar home, then stores them encrypted. Replaces an existing link. |
 | `DELETE /v1/credentials/unlink` | Removes the credentials. |
 | `GET /v1/credentials/status` | `linked` or `not-linked`. |
 | `GET /v1/calendar/list` | Calendars on the server that accept events. |
@@ -16,6 +16,10 @@ All routes need `Authorization: Bearer <token>` with the scope `klrnbk:appiecal`
 | `DELETE /v1/events/{userId}/delete?event-id=` | Delete `<eventId>.ics` (service account only). |
 
 Events are normal calendar events with `UID` = event id, so users see them in their calendar app, can edit them and add their own. Re-creating an event id overwrites it. Only files named after an event id we were given are ever deleted.
+
+## Providers
+
+Facades talk to a `CalendarProvider` (`api/service`), found by its `type` through `CalendarProviders`. The link stores the provider, so one deployment can mix backends. Only `caldav` exists. To add one (Google, Microsoft Graph), implement the interface as a `@Service`; no facade or controller changes. Known limit: `CalendarFacade.set` still resolves a calendar href against the CalDAV home-set URL, which a non-CalDAV provider would have to replace.
 
 ## CalDAV compatibility
 

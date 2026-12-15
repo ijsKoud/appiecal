@@ -1,7 +1,8 @@
 package nl.klrnbk.daan.appiecal.apps.calendar.api.service
 
-/** Credentials with a readable token; never log or return this. */
-data class DavCredentials(
+/** A linked calendar account with a readable token; never log or return this. */
+data class LinkedAccount(
+    val provider: String,
     val authScope: String,
     val authToken: String,
     val homeSetUrl: String,

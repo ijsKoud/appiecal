@@ -2,7 +2,7 @@ package nl.klrnbk.daan.appiecal.apps.calendar.api.facade
 
 import java.net.URI
 import nl.klrnbk.daan.appiecal.apps.calendar.api.models.CalendarListEntryResponse
-import nl.klrnbk.daan.appiecal.apps.calendar.api.service.CaldavService
+import nl.klrnbk.daan.appiecal.apps.calendar.api.service.CalendarProviders
 import nl.klrnbk.daan.appiecal.apps.calendar.api.service.CalendarCredentialsService
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -12,11 +12,11 @@ import org.springframework.web.server.ResponseStatusException
 @Service
 class CalendarFacade(
     private val credentials: CalendarCredentialsService,
-    private val caldav: CaldavService,
+    private val providers: CalendarProviders,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    fun list(userId: String): List<CalendarListEntryResponse> = caldav.getCalendarList(credentials.get(userId))
+    fun list(userId: String): List<CalendarListEntryResponse> = credentials.get(userId).let { providers.get(it.provider).listCalendars(it) }
 
     /** The path of the selected calendar, such as `/calendars/work`. */
     fun active(userId: String): String =
@@ -31,8 +31,8 @@ class CalendarFacade(
         val creds = credentials.get(userId)
         val url =
             href?.let {
-                if (caldav.getCalendarList(creds).none { c -> c.href == href }) {
-                    throw ResponseStatusException(HttpStatus.BAD_REQUEST, "That calendar does not exist on the CalDAV server")
+                if (providers.get(creds.provider).listCalendars(creds).none { c -> c.href == href }) {
+                    throw ResponseStatusException(HttpStatus.BAD_REQUEST, "That calendar does not exist on the calendar server")
                 }
                 URI(creds.homeSetUrl).resolve(href).toString()
             }
