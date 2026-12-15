@@ -19,6 +19,7 @@ class IcalServiceTest {
                 ).toString()
 
         assertContains(ics, "UID:shift-1")
+        assertContains(ics, "DTSTAMP:") // required by RFC 5545; strict servers reject events without it
         assertContains(ics, "SUMMARY:Shift")
         assertContains(ics, "DTSTART:20250728T120000Z")
         assertContains(ics, "DTEND:20250728T180000Z")

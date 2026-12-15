@@ -17,6 +17,12 @@ All routes need `Authorization: Bearer <token>` with the scope `klrnbk:appiecal`
 
 Events are normal calendar events with `UID` = event id, so users see them in their calendar app, can edit them and add their own. Re-creating an event id overwrites it. Only files named after an event id we were given are ever deleted.
 
+## CalDAV compatibility
+
+The service speaks standard CalDAV (RFC 4791) with discovery per RFC 6764, not an iCloud dialect. `baseUrl` can be the DAV root, a principal URL or just the domain: the principal is looked up there and, failing that, at `/.well-known/caldav`. The principal and calendar home may live on another host (iCloud does this). Same-host redirects are followed. `authScope` is the `Authorization` scheme (`Basic`, `Bearer`, ...) and `authToken` its value, so any server that accepts HTTP auth works.
+
+It is tested against response shapes written from the specs, not against live servers. Known gaps: only HTTP-header auth (no OAuth flow or digest), and no check that a server supports `VEVENT` writes beyond listing the calendar.
+
 ## Configuration
 
 | Env var | |
