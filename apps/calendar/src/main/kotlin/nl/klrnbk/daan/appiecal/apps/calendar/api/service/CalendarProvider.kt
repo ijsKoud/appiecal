@@ -15,6 +15,15 @@ interface CalendarProvider {
     /** Calendars that accept events, as (name, href). */
     fun listCalendars(account: LinkedAccount): List<CalendarListEntryResponse>
 
+    /** The value stored as the selected calendar, for a href from [listCalendars]. */
+    fun calendarLocation(
+        account: LinkedAccount,
+        href: String,
+    ): String
+
+    /** The inverse of [calendarLocation]: the href to show for a stored selection. */
+    fun calendarHref(location: String): String
+
     /** Creates the event, or replaces it when the event id exists. Needs a selected calendar. */
     fun putEvent(
         account: LinkedAccount,

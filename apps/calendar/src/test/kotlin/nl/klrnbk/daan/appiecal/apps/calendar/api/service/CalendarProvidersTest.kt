@@ -16,6 +16,10 @@ class CalendarProvidersTest {
 
             override fun listCalendars(account: LinkedAccount) = TODO()
 
+            override fun calendarLocation(account: LinkedAccount, href: String) = TODO()
+
+            override fun calendarHref(location: String) = TODO()
+
             override fun putEvent(account: LinkedAccount, event: nl.klrnbk.daan.appiecal.apps.calendar.api.models.CreateEventRequest) = TODO()
 
             override fun deleteEvent(account: LinkedAccount, eventId: String) = TODO()
