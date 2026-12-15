@@ -3,3 +3,18 @@ server.port: 8080
 management:
   endpoint.health.probes.enabled: true # /actuator/health/{liveness,readiness} for the k8s probes
   endpoints.web.exposure.include: health
+
+spring:
+  datasource.url: ${JDBC_URL}
+  jpa.hibernate.ddl-auto: validate # the schema belongs to Flyway
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${OIDC_ISSUER_URI}
+    audiences: ${OIDC_AUDIENCE}
+
+klrnbk.swagger:
+  title: calendar-service
+  description: Stores CalDAV links and writes events to the linked calendar.
+
+appiecal.calendar:
+  encryption-key: ${APPIECAL_ENCRYPTION_KEY} # base64 of 32 random bytes: openssl rand -base64 32
+  caldav-allow-private: ${APPIECAL_CALDAV_ALLOW_PRIVATE:false} # allow CalDAV servers on private addresses
