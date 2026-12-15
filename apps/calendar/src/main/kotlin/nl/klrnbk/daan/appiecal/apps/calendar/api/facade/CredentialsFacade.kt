@@ -20,7 +20,7 @@ class CredentialsFacade(
     ) {
         // Discovery doubles as the check that the credentials work.
         val (principal, homeSet) = caldav.discoverHomeSet(request.baseUrl, request.authScope, request.authToken)
-        credentials.save(userId, request.authScope, request.authToken, request.baseUrl, principal, homeSet)
+        credentials.save(userId, request.provider, request.authScope, request.authToken, request.baseUrl, principal, homeSet)
         logger.info("Linked CalDAV server to user={}; host={}", userId, URI(request.baseUrl).host)
     }
 

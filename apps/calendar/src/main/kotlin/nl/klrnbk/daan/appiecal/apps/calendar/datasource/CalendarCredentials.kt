@@ -12,6 +12,7 @@ import java.util.UUID
 data class CalendarCredentials(
     @Id val id: String = UUID.randomUUID().toString(),
     @Column(name = "user_id") val userId: String,
+    @Column(name = "provider") val provider: String = "caldav",
     @Column(name = "auth_scope") val authScope: String,
     /** Encrypted; use [nl.klrnbk.daan.appiecal.apps.calendar.helpers.EncryptionHelper]. */
     @Column(name = "auth_token") val authToken: String,
