@@ -1,0 +1,38 @@
+# calendar service
+
+Stores a user's encrypted CalDAV credentials, lets them pick a calendar and writes events to it as `.ics` files. Ported from `apps/calendar` in appiecal-legacy.
+
+All routes need `Authorization: Bearer <token>` with the scope `klrnbk:appiecal`; the token subject is the app user id. Event routes also need the Authentik service-account scope.
+
+| Route | What |
+|---|---|
+| `POST /v1/credentials/link` | JSON `{baseUrl, authScope, authToken}`. Checks the credentials by discovering the principal and calendar home, then stores them encrypted. Replaces an existing link. |
+| `DELETE /v1/credentials/unlink` | Removes the credentials. |
+| `GET /v1/credentials/status` | `linked` or `not-linked`. |
+| `GET /v1/calendar/list` | Calendars on the server that accept events. |
+| `POST /v1/calendar/set?href=` | Select the calendar for events; no `href` clears it. |
+| `GET /v1/calendar/active` | Path of the selected calendar. |
+| `POST /v1/events/{userId}` | Write an event as `<eventId>.ics` (service account only). |
+| `DELETE /v1/events/{userId}/delete?event-id=` | Delete `<eventId>.ics` (service account only). |
+
+Events are normal calendar events with `UID` = event id, so users see them in their calendar app, can edit them and add their own. Re-creating an event id overwrites it. Only files named after an event id we were given are ever deleted.
+
+## Configuration
+
+| Env var | |
+|---|---|
+| `JDBC_URL` | Postgres, e.g. `jdbc:postgresql://host:5432/appiecal?user=..&password=..` |
+| `OIDC_ISSUER_URI` | Authentik issuer, `https://<host>/application/o/<slug>/` |
+| `OIDC_AUDIENCE` | Client id tokens must be meant for |
+| `APPIECAL_ENCRYPTION_KEY` | Base64 of 32 random bytes (`openssl rand -base64 32`). The service does not start without it. Losing or changing it makes stored credentials unreadable; users must link again. |
+| `APPIECAL_CALDAV_ALLOW_PRIVATE` | `true` allows CalDAV servers on private addresses. Default `false`. |
+
+CalDAV URLs must be `https`, and by default must not resolve to loopback, link-local or private addresses.
+
+The schema is managed by Flyway (`src/main/resources/db/migration`). Locally: `docker compose -f local/docker-compose.yaml up -d`, copy `local/.env.example`, export the values, run `./gradlew :apps:calendar:bootRun`.
+
+## Differences from the legacy service
+- Credentials go in a JSON body, not query params.
+- Creating an event now needs the service account, like deleting.
+- Spring's resource server replaces `security-idp`; the scope is `klrnbk:appiecal` and the header is `Authorization`.
+- One credentials row per user (unique `user_id`), a new encryption key and format (old data cannot be migrated), Flyway instead of `ddl-auto: update`.
