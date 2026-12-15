@@ -11,6 +11,8 @@ spring:
     issuer-uri: ${OIDC_ISSUER_URI}
     audiences: ${OIDC_AUDIENCE}
 
+klrnbk.security.unauthenticated-routes: ["/v1/credentials/google/callback"] # Google sends the browser here without a token
+
 klrnbk.swagger:
   title: calendar-service
   description: Stores CalDAV links and writes events to the linked calendar.
@@ -21,3 +23,5 @@ appiecal.calendar:
   google: # leave the client id empty to switch the Google provider off
     client-id: ${GOOGLE_CLIENT_ID:}
     client-secret: ${GOOGLE_CLIENT_SECRET:}
+    redirect-uri: ${GOOGLE_REDIRECT_URI:} # public URL of /v1/credentials/google/callback, registered in the Google console
+    return-url: ${GOOGLE_RETURN_URL:} # optional: where the browser goes afterwards, with ?google=linked or ?google=error

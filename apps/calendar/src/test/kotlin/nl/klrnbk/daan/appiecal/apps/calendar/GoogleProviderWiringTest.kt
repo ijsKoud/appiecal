@@ -20,6 +20,7 @@ import kotlin.test.assertFailsWith
         "appiecal.calendar.encryption-key=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
         "appiecal.calendar.google.client-id=cid",
         "appiecal.calendar.google.client-secret=secret",
+        "appiecal.calendar.google.redirect-uri=https://calendar.example/v1/credentials/google/callback",
     ],
 )
 @Testcontainers(disabledWithoutDocker = true)
