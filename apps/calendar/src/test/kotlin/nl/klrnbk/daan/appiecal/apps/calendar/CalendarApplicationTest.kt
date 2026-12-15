@@ -24,6 +24,13 @@ class CalendarApplicationTest {
         val postgres = PostgreSQLContainer("postgres:17-alpine")
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    lateinit var providers: nl.klrnbk.daan.appiecal.apps.calendar.api.service.CalendarProviders
+
     @Test
-    fun contextLoads() {}
+    fun contextLoads() {
+        providers.get("caldav")
+        // Google needs a client id; without one it is not offered.
+        kotlin.test.assertFailsWith<org.springframework.web.server.ResponseStatusException> { providers.get("google") }
+    }
 }
