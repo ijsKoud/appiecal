@@ -7,6 +7,8 @@ All routes need `Authorization: Bearer <token>` with the scope `klrnbk:appiecal`
 | Route | What |
 |---|---|
 | `POST /v1/credentials/link` | JSON `{baseUrl, authScope, authToken}` and an optional `provider` (default `caldav`). Checks the credentials by discovering the principal and calendar home, then stores them encrypted. Replaces an existing link. |
+| `GET /v1/credentials/google/authorize` | Google only: the consent URL to open in the user's browser. |
+| `GET /v1/credentials/google/callback` | Google only, public: where Google sends the browser. |
 | `DELETE /v1/credentials/unlink` | Removes the credentials. |
 | `GET /v1/credentials/status` | `linked` or `not-linked`. |
 | `GET /v1/calendar/list` | Calendars on the server that accept events. |
@@ -29,7 +31,16 @@ Link with `{"provider": "google", "authToken": "<refresh token>"}`; `baseUrl` an
 
 Events keep working like with CalDAV: creating an existing event id replaces it. Google only accepts lowercase base32hex ids, so our event id is encoded into one (`appiecal` + base32hex of the id); the user's own events are never touched.
 
-Not built yet: the browser consent flow that produces the refresh token. Until then, get a token by hand (for example with the OAuth 2.0 Playground using your own client) and post it to `/v1/credentials/link`. Google keeps refresh tokens of apps in testing mode for 7 days only; publish the consent screen or accept re-linking weekly. Tested only against mocked Google responses.
+### Linking through the browser
+
+1. Register `GOOGLE_REDIRECT_URI` (the public URL of `/v1/credentials/google/callback`) as an authorized redirect URI of your OAuth client, and set it on the service.
+2. The caller sends the user's token to `GET /v1/credentials/google/authorize` and gets `{"url": "https://accounts.google.com/..."}`; it opens that URL in the user's browser.
+3. The user approves. Google sends the browser to the callback, which checks the signed `state` (it names the user, valid for 10 minutes), trades the code for a refresh token and links the account.
+4. The browser lands on `GOOGLE_RETURN_URL` with `?google=linked` or `?google=error`. Without a return URL it shows a plain text message.
+
+The callback is the one public route: Google calls it without a token. Linking by hand with a refresh token still works. Known limit: the state proves who started the flow, not who finishes it, so someone could get a victim to approve a flow they started; the result is the victim's calendar linked to the attacker's own app account. Acceptable for a single-user service; bind the state to a cookie before opening this up.
+
+Apps in Google's testing mode get refresh tokens that expire after 7 days; publish the consent screen or accept re-linking weekly. Tested only against mocked Google responses.
 
 ## CalDAV compatibility
 
@@ -46,6 +57,8 @@ It is tested against response shapes written from the specs, not against live se
 | `OIDC_AUDIENCE` | Client id tokens must be meant for |
 | `APPIECAL_ENCRYPTION_KEY` | Base64 of 32 random bytes (`openssl rand -base64 32`). The service does not start without it. Losing or changing it makes stored credentials unreadable; users must link again. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enable the Google provider. |
+| `GOOGLE_REDIRECT_URI` | Required with the Google provider: the public callback URL. |
+| `GOOGLE_RETURN_URL` | Optional: where the browser goes after consent. |
 | `APPIECAL_CALDAV_ALLOW_PRIVATE` | `true` allows CalDAV servers on private addresses. Default `false`. |
 
 CalDAV URLs must be `https`, and by default must not resolve to loopback, link-local or private addresses.
