@@ -4,6 +4,7 @@ import nl.klrnbk.daan.appiecal.apps.calendar.api.models.CalendarListEntryRespons
 import nl.klrnbk.daan.appiecal.apps.calendar.api.models.CreateEventRequest
 import nl.klrnbk.daan.appiecal.apps.calendar.api.models.LinkRequest
 import nl.klrnbk.daan.appiecal.apps.calendar.clients.CaldavClient
+import nl.klrnbk.daan.appiecal.apps.calendar.helpers.requireValidEventId
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
@@ -58,11 +59,6 @@ class CaldavProvider(
         val calendarUrl =
             account.calendarUrl
                 ?: throw ResponseStatusException(HttpStatus.CONFLICT, "No calendar selected; set one with /v1/calendar/set")
-        if (!eventId.matches(EVENT_ID)) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid event id")
-        return "${calendarUrl.trimEnd('/')}/$eventId.ics"
-    }
-
-    private companion object {
-        val EVENT_ID = Regex("[A-Za-z0-9_-]{1,100}")
+        return "${calendarUrl.trimEnd('/')}/${requireValidEventId(eventId)}.ics"
     }
 }
