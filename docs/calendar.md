@@ -52,7 +52,8 @@ It is tested against response shapes written from the specs, not against live se
 
 | Env var | |
 |---|---|
-| `JDBC_URL` | Postgres, e.g. `jdbc:postgresql://host:5432/appiecal?user=..&password=..` |
+| `JDBC_URL` | Postgres, e.g. `jdbc:postgresql://host:5432/appiecal`. No user or password in it: drivers and pools log the URL. |
+| `DB_USER` / `DB_PASSWORD` | Postgres credentials. |
 | `OIDC_ISSUER_URI` | Authentik issuer, `https://<host>/application/o/<slug>/` |
 | `OIDC_AUDIENCE` | Client id tokens must be meant for |
 | `APPIECAL_ENCRYPTION_KEY` | Base64 of 32 random bytes (`openssl rand -base64 32`). The service does not start without it. Losing or changing it makes stored credentials unreadable; users must link again. |

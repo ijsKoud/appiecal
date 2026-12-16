@@ -36,7 +36,8 @@ Each service has a `local` profile with a dedicated port:
 
 ## Environment variables
 Common prod/runtime env vars seen in the configs:
-- `JDBC_URL`
+- `JDBC_URL` (without credentials)
+- `DB_USER` / `DB_PASSWORD`
 - `JWKS_URL`
 - `IDP_ENCRYPTION_KEY`
 - `M2M_APPLICATION_TOKEN_URL`
