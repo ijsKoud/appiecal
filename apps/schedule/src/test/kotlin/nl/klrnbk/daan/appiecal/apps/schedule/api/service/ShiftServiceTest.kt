@@ -52,7 +52,8 @@ class ShiftServiceTest : PostgresIntegrationTest() {
 
         assertEquals(0, again.created + again.updated + again.deleted.size)
         assertEquals(first.id, again.shifts.single().id)
-        assertEquals(first.updatedAt, again.shifts.single().updatedAt)
+        // Postgres keeps microseconds, Linux clocks have nanoseconds: compare what the database kept.
+        assertEquals(first.updatedAt.truncatedTo(java.time.temporal.ChronoUnit.MICROS), again.shifts.single().updatedAt)
     }
 
     @Test
