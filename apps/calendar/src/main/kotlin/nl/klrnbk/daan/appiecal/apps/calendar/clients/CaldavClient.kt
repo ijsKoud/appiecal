@@ -66,11 +66,12 @@ class CaldavClient(
         ics: String,
     ) = send(HttpMethod.PUT, url, authScope, authToken, ics, MediaType.parseMediaType("text/calendar; charset=utf-8"))
 
+    /** An event that is already gone counts as deleted, as with Google: callers delete what they are not sure exists. */
     fun deleteEvent(
         url: String,
         authScope: String,
         authToken: String,
-    ) = send(HttpMethod.DELETE, url, authScope, authToken)
+    ) = send(HttpMethod.DELETE, url, authScope, authToken, tolerate = setOf(404, 410))
 
     private fun propfind(
         url: String,
@@ -98,6 +99,7 @@ class CaldavClient(
         body: String? = null,
         contentType: MediaType? = null,
         depth: String? = null,
+        tolerate: Set<Int> = emptySet(),
     ): String {
         var current = URI(url)
         repeat(MAX_REDIRECTS + 1) {
@@ -113,7 +115,7 @@ class CaldavClient(
                     }.exchange { _, response ->
                         val status = response.statusCode
                         when {
-                            status.is2xxSuccessful -> response.bodyTo(String::class.java) ?: ""
+                            status.is2xxSuccessful || status.value() in tolerate -> response.bodyTo(String::class.java) ?: ""
                             status.is3xxRedirection -> response.headers.location?.let { current.resolve(it) } ?: throw ResponseStatusException(HttpStatus.BAD_GATEWAY, "CalDAV server sent a redirect without a location")
                             status.is4xxClientError -> {
                                 logger.warn("CalDAV server rejected the request; status={}", status.value())
