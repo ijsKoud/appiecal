@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.web.client.RestClient
 import org.springframework.web.server.ResponseStatusException
+import org.springframework.web.util.UriComponentsBuilder
 import tools.jackson.databind.JsonNode
 import java.time.Duration
 import java.time.Instant
@@ -53,6 +54,44 @@ class GoogleCalendarClient(
         val seconds = reply.body.get("expires_in")?.asLong() ?: 300
         tokens[refreshToken] = token to Instant.now().plus(Duration.ofSeconds(seconds - 60))
         return token
+    }
+
+    /** Where to send the user's browser to approve access; Google then returns to [redirectUri] with a code and our [state]. */
+    fun consentUrl(
+        redirectUri: String,
+        state: String,
+    ): String =
+        UriComponentsBuilder
+            .fromUriString(AUTH_URL)
+            .queryParam("client_id", clientId)
+            .queryParam("redirect_uri", redirectUri)
+            .queryParam("response_type", "code")
+            .queryParam("scope", SCOPES.joinToString(" "))
+            .queryParam("access_type", "offline") // asks for a refresh token
+            .queryParam("prompt", "consent") // makes Google send it again even if the user approved before
+            .queryParam("state", state)
+            .encode()
+            .build()
+            .toUriString()
+
+    /** Trades the code from the callback for a refresh token. */
+    fun exchangeCode(
+        code: String,
+        redirectUri: String,
+    ): String {
+        val form =
+            LinkedMultiValueMap<String, String>().apply {
+                add("client_id", clientId)
+                add("client_secret", clientSecret)
+                add("code", code)
+                add("redirect_uri", redirectUri)
+                add("grant_type", "authorization_code")
+            }
+        val reply = call(HttpMethod.POST, tokenUrl, null, form, MediaType.APPLICATION_FORM_URLENCODED)
+        if (reply.status in 400..499) throw ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Google rejected the authorization code")
+        ok(reply)
+        return reply.body?.get("refresh_token")?.asString()
+            ?: throw ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Google sent no refresh token; remove the app from your Google account's access list and try again")
     }
 
     /** Calendars the user can write to, as (summary, id). */
@@ -114,4 +153,13 @@ class GoogleCalendarClient(
             }.exchange { _, response ->
                 GoogleReply(response.statusCode.value(), runCatching { response.bodyTo(JsonNode::class.java) }.getOrNull())
             }!!
+
+    private companion object {
+        const val AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+        val SCOPES =
+            listOf(
+                "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+                "https://www.googleapis.com/auth/calendar.events",
+            )
+    }
 }
