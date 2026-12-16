@@ -19,7 +19,17 @@ Events are normal calendar events with `UID` = event id, so users see them in th
 
 ## Providers
 
-Facades talk to a `CalendarProvider` (`api/service`), found by its `type` through `CalendarProviders`. The link stores the provider, so one deployment can mix backends. Only `caldav` exists. To add one (Google, Microsoft Graph), implement the interface as a `@Service`; no facade or controller changes. Known limit: `CalendarFacade.set` still resolves a calendar href against the CalDAV home-set URL, which a non-CalDAV provider would have to replace.
+Facades talk to a `CalendarProvider` (`api/service`), found by its `type` through `CalendarProviders`. The link stores the provider, so one deployment can mix backends. `caldav` and, when configured, `google` exist. To add one (Google, Microsoft Graph), implement the interface as a `@Service`; no facade or controller changes. Known limit: `CalendarFacade.set` still resolves a calendar href against the CalDAV home-set URL, which a non-CalDAV provider would have to replace.
+
+## Google Calendar
+
+Provider `google`, through the Google Calendar REST API. It is switched on by setting `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (an OAuth client from the Google Cloud console, with the Calendar API enabled); without them `provider: google` is rejected as unknown.
+
+Link with `{"provider": "google", "authToken": "<refresh token>"}`; `baseUrl` and `authScope` are not used. The refresh token needs the scopes `https://www.googleapis.com/auth/calendar.calendarlist.readonly` and `https://www.googleapis.com/auth/calendar.events`, and must have been issued to the configured client. It is stored encrypted like any other credential. The service trades it for short-lived access tokens, which it keeps in memory. A calendar href is the Google calendar id (`primary`, or an address), from `/v1/calendar/list`.
+
+Events keep working like with CalDAV: creating an existing event id replaces it. Google only accepts lowercase base32hex ids, so our event id is encoded into one (`appiecal` + base32hex of the id); the user's own events are never touched.
+
+Not built yet: the browser consent flow that produces the refresh token. Until then, get a token by hand (for example with the OAuth 2.0 Playground using your own client) and post it to `/v1/credentials/link`. Google keeps refresh tokens of apps in testing mode for 7 days only; publish the consent screen or accept re-linking weekly. Tested only against mocked Google responses.
 
 ## CalDAV compatibility
 
@@ -35,6 +45,7 @@ It is tested against response shapes written from the specs, not against live se
 | `OIDC_ISSUER_URI` | Authentik issuer, `https://<host>/application/o/<slug>/` |
 | `OIDC_AUDIENCE` | Client id tokens must be meant for |
 | `APPIECAL_ENCRYPTION_KEY` | Base64 of 32 random bytes (`openssl rand -base64 32`). The service does not start without it. Losing or changing it makes stored credentials unreadable; users must link again. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enable the Google provider. |
 | `APPIECAL_CALDAV_ALLOW_PRIVATE` | `true` allows CalDAV servers on private addresses and plain `http` (for local and homelab servers). Default `false`. |
 
 CalDAV URLs must be `https`, and by default must not resolve to loopback, link-local or private addresses.

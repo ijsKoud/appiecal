@@ -18,3 +18,6 @@ klrnbk.swagger:
 appiecal.calendar:
   encryption-key: ${APPIECAL_ENCRYPTION_KEY} # base64 of 32 random bytes: openssl rand -base64 32
   caldav-allow-private: ${APPIECAL_CALDAV_ALLOW_PRIVATE:false} # allow CalDAV servers on private addresses
+  google: # leave the client id empty to switch the Google provider off
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}

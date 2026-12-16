@@ -4,9 +4,11 @@ import nl.klrnbk.daan.appiecal.apps.calendar.api.models.CalendarListEntryRespons
 import nl.klrnbk.daan.appiecal.apps.calendar.api.models.CreateEventRequest
 import nl.klrnbk.daan.appiecal.apps.calendar.api.models.LinkRequest
 import nl.klrnbk.daan.appiecal.apps.calendar.clients.CaldavClient
+import nl.klrnbk.daan.appiecal.apps.calendar.helpers.requireValidEventId
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
+import java.net.URI
 
 /** Any server that speaks standard CalDAV (RFC 4791). */
 @Service
@@ -17,9 +19,18 @@ class CaldavProvider(
     override val type = "caldav"
 
     override fun discover(request: LinkRequest): DiscoveredAccount {
-        val principal = client.getPrincipal(request.baseUrl, request.authScope, request.authToken)
-        return DiscoveredAccount(principal, client.getCalendarHomeSet(principal, request.authScope, request.authToken))
+        val baseUrl = request.baseUrl ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "baseUrl is required for CalDAV")
+        val authScope = request.authScope ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "authScope is required for CalDAV")
+        val principal = client.getPrincipal(baseUrl, authScope, request.authToken)
+        return DiscoveredAccount(baseUrl, authScope, principal, client.getCalendarHomeSet(principal, authScope, request.authToken))
     }
+
+    override fun calendarLocation(
+        account: LinkedAccount,
+        href: String,
+    ) = URI(account.homeSetUrl).resolve(href).toString()
+
+    override fun calendarHref(location: String) = URI(location).path
 
     override fun listCalendars(account: LinkedAccount) =
         client
@@ -48,11 +59,6 @@ class CaldavProvider(
         val calendarUrl =
             account.calendarUrl
                 ?: throw ResponseStatusException(HttpStatus.CONFLICT, "No calendar selected; set one with /v1/calendar/set")
-        if (!eventId.matches(EVENT_ID)) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid event id")
-        return "${calendarUrl.trimEnd('/')}/$eventId.ics"
-    }
-
-    private companion object {
-        val EVENT_ID = Regex("[A-Za-z0-9_-]{1,100}")
+        return "${calendarUrl.trimEnd('/')}/${requireValidEventId(eventId)}.ics"
     }
 }
