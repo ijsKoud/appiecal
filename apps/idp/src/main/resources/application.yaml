@@ -3,3 +3,30 @@ server.port: 8080
 management:
   endpoint.health.probes.enabled: true # /actuator/health/{liveness,readiness} for the k8s probes
   endpoints.web.exposure.include: health
+
+spring:
+  datasource: # credentials stay out of the URL: drivers and pools log the URL
+    url: ${JDBC_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa.hibernate.ddl-auto: validate # the schema belongs to Flyway
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${OIDC_ISSUER_URI}
+    audiences: ${OIDC_AUDIENCE}
+
+klrnbk.security.unauthenticated-routes: ["/v1/entra/start"] # the login url is not secret
+
+klrnbk.swagger:
+  title: idp-service
+  description: Links users to their AH (Azure Entra) login and keeps the tokens fresh.
+
+appiecal.idp:
+  encryption-key: ${APPIECAL_ENCRYPTION_KEY} # base64 of 32 random bytes: openssl rand -base64 32
+  refresh-window: ${APPIECAL_IDP_REFRESH_WINDOW:20m} # the refresh job renews tokens that expire within this
+  entra: # AH's public Entra client, not secrets
+    login-url: https://clp.ah.nl/central-login-page
+    authority-url: https://login.microsoftonline.com
+    tenant-id: ${ENTRA_TENANT_ID:a6b169f1-592b-4329-8f33-8db8903003c7}
+    client-id: ${ENTRA_CLIENT_ID:4d469dcc-1140-449f-856e-7d2618ec9c36}
+    scopes: openid profile offline_access https://dex.ahold.com/.default
+    redirect-uri: ${ENTRA_REDIRECT_URI:http://localhost}

@@ -1,19 +1,7 @@
 # Service reference
 
 ## `idp`
-Owns Azure Entra login, token refresh, and token revocation.
-
-Important files:
-- `src/apps/idp/src/main/kotlin/.../api/controller/TokenController.kt`
-- `src/apps/idp/src/main/kotlin/.../api/facade/TokenFacade.kt`
-- `src/apps/idp/src/main/kotlin/.../client/azure/AzureEntraClient.kt`
-- `src/apps/idp/src/main/kotlin/.../api/service/AzureEntraService.kt`
-- `src/apps/idp/src/main/kotlin/.../datasource/...`
-
-Patterns:
-- Controllers are `@RestController` classes under `/v1/token/` or `/v1/entra/...`.
-- Authenticated handlers accept `JwtAuthenticationToken`.
-- Service accounts can access extra endpoints via `@PreAuthorize("@scopes.isServiceAccount(authentication)")`.
+See [idp.md](idp.md): Azure Entra login, token storage and background refresh.
 
 ## `schedule`
 Owns schedule retrieval and schedule sync against the AH API.

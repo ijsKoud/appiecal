@@ -1,6 +1,6 @@
 # AppieCal documentation
 
-> These docs describe the old code in [appiecal-legacy](https://github.com/ijsKoud/appiecal-legacy); paths such as `src/` refer to that repository. Update them as services are ported; `calendar.md` already describes the ported service.
+> These docs describe the old code in [appiecal-legacy](https://github.com/ijsKoud/appiecal-legacy); paths such as `src/` refer to that repository. Update them as services are ported; `calendar.md` and `idp.md` already describe the ported services.
 
 AppieCal is a Kotlin/Spring Boot monorepo built around four services under `src/apps`.
 It uses Authentik as the cluster identity provider for service-to-service authentication.
