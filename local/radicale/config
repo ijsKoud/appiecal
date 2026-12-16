@@ -1,0 +1,11 @@
+# Local dev only: plain-text users, no TLS. Never use this config outside this machine.
+[server]
+hosts = 0.0.0.0:5232
+
+[auth]
+type = htpasswd
+htpasswd_filename = /config/users
+htpasswd_encryption = plain
+
+[storage]
+filesystem_folder = /data/collections
