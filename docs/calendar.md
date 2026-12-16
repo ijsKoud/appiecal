@@ -46,9 +46,11 @@ It is tested against response shapes written from the specs, not against live se
 | `OIDC_AUDIENCE` | Client id tokens must be meant for |
 | `APPIECAL_ENCRYPTION_KEY` | Base64 of 32 random bytes (`openssl rand -base64 32`). The service does not start without it. Losing or changing it makes stored credentials unreadable; users must link again. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enable the Google provider. |
-| `APPIECAL_CALDAV_ALLOW_PRIVATE` | `true` allows CalDAV servers on private addresses. Default `false`. |
+| `APPIECAL_CALDAV_ALLOW_PRIVATE` | `true` allows CalDAV servers on private addresses and plain `http` (for local and homelab servers). Default `false`. |
 
 CalDAV URLs must be `https`, and by default must not resolve to loopback, link-local or private addresses.
+
+`docker compose -f local/docker-compose.yaml up -d` also starts Radicale, a throwaway CalDAV server, at `http://localhost:5232` (user `dev`, password `dev`; config in `local/radicale`, plain-text users, local use only). Create a calendar in it from any calendar app or the web UI at that URL, set `APPIECAL_CALDAV_ALLOW_PRIVATE=true`, and link with `baseUrl=http://localhost:5232/`, `authScope=Basic`, `authToken=$(printf 'dev:dev' | base64)`. `RadicaleIntegrationTest` does the same against a Testcontainers Radicale.
 
 The schema is managed by Flyway (`src/main/resources/db/migration`). Locally: `docker compose -f local/docker-compose.yaml up -d`, copy `local/.env.example`, export the values, run `./gradlew :apps:calendar:bootRun`.
 

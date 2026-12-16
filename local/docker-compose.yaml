@@ -9,3 +9,17 @@ services:
       - POSTGRES_DB=appiecal
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
+
+  # A throwaway CalDAV server to try the calendar service against: http://localhost:5232, user dev / password dev.
+  radicale:
+    image: tomsquest/docker-radicale:latest
+    restart: unless-stopped
+    ports:
+      - "5232:5232"
+    volumes:
+      - ./radicale/config:/config/config:ro
+      - ./radicale/users:/config/users:ro
+      - radicale-data:/data
+
+volumes:
+  radicale-data:

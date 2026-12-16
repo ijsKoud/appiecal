@@ -26,6 +26,9 @@ class UrlGuardTest {
     @Test
     fun `accepts a public https address, and a private one when allowed`() {
         assertEquals("https://8.8.8.8/dav", guard.check("https://8.8.8.8/dav"))
-        assertEquals("https://192.168.1.10/dav", UrlGuard(CalendarProperties("", caldavAllowPrivate = true)).check("https://192.168.1.10/dav"))
+        val lenient = UrlGuard(CalendarProperties("", caldavAllowPrivate = true))
+        assertEquals("https://192.168.1.10/dav", lenient.check("https://192.168.1.10/dav"))
+        assertEquals("http://localhost:5232/", lenient.check("http://localhost:5232/")) // local servers rarely have TLS
+        assertFailsWith<ResponseStatusException> { lenient.check("ftp://localhost/") }
     }
 }
