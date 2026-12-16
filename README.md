@@ -9,7 +9,7 @@ This is a rewrite on [kotlin-monorepo-template](https://github.com/ijsKoud/kotli
 | `apps/idp` | Azure Entra login and tokens, refreshed in the background | [docs/idp.md](docs/idp.md) |
 | `apps/schedule` | AH schedule retrieval and storage | [docs/schedule.md](docs/schedule.md) |
 | `apps/calendar` | CalDAV credentials and events | empty scaffold |
-| `apps/sync` | orchestrates the three above | empty scaffold |
+| `apps/sync` | writes the schedule to the calendar, on request and on a schedule | [docs/sync.md](docs/sync.md) |
 
 ```bash
 ./gradlew build

@@ -22,22 +22,7 @@ Notable behavior:
 - Event files are written with a `.ics` suffix.
 
 ## `sync`
-Owns orchestration across services.
-
-Important files:
-- `src/apps/sync/src/main/kotlin/.../api/controller/SyncController.kt`
-- `src/apps/sync/src/main/kotlin/.../api/facade/SyncFacade.kt`
-- `src/apps/sync/src/main/kotlin/.../api/service/ScheduleService.kt`
-- `src/apps/sync/src/main/kotlin/.../api/service/CalendarService.kt`
-- `src/apps/sync/src/main/kotlin/.../api/service/StoreService.kt`
-- `src/apps/sync/src/main/kotlin/.../clients/*`
-
-Important flow:
-1. fetch M2M token from `OpenIdService`
-2. sync schedule via schedule client
-3. fetch the post-sync schedule view
-4. map store IDs to store metadata
-5. delete and recreate calendar events
+See [sync.md](sync.md): writing the schedule to the calendar, on request and on a schedule.
 
 ## Shared packages
 ### `packages/common`
