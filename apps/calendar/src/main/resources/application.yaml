@@ -5,7 +5,10 @@ management:
   endpoints.web.exposure.include: health
 
 spring:
-  datasource.url: ${JDBC_URL}
+  datasource: # credentials stay out of the URL: drivers and pools log the URL
+    url: ${JDBC_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa.hibernate.ddl-auto: validate # the schema belongs to Flyway
   security.oauth2.resourceserver.jwt:
     issuer-uri: ${OIDC_ISSUER_URI}
