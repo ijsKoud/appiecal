@@ -136,4 +136,14 @@ class CaldavClientTest {
         client.deleteEvent("$BASE/a.ics", "Basic", "x")
         assertEquals(HttpStatus.BAD_GATEWAY, assertFailsWith<ResponseStatusException> { client.deleteEvent("$BASE/b.ics", "Basic", "x") }.statusCode)
     }
+
+    @Test
+    fun `deleting an event that is already gone is not an error, other rejections still are`() {
+        server.expect(requestTo("$BASE/gone.ics")).andExpect(method(HttpMethod.DELETE)).andRespond(withStatus(HttpStatus.NOT_FOUND))
+        server.expect(requestTo("$BASE/denied.ics")).andRespond(withStatus(HttpStatus.UNAUTHORIZED))
+
+        client.deleteEvent("$BASE/gone.ics", "Basic", "abc")
+        assertFailsWith<ResponseStatusException> { client.deleteEvent("$BASE/denied.ics", "Basic", "abc") }
+        server.verify()
+    }
 }
