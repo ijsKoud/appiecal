@@ -22,6 +22,7 @@ klrnbk.swagger:
 
 appiecal.idp:
   encryption-key: ${APPIECAL_ENCRYPTION_KEY} # base64 of 32 random bytes: openssl rand -base64 32
+  refresh-window: ${APPIECAL_IDP_REFRESH_WINDOW:20m} # the refresh job renews tokens that expire within this
   entra: # AH's public Entra client, not secrets
     login-url: https://clp.ah.nl/central-login-page
     authority-url: https://login.microsoftonline.com
