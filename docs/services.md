@@ -4,18 +4,7 @@
 See [idp.md](idp.md): Azure Entra login, token storage and background refresh.
 
 ## `schedule`
-Owns schedule retrieval and schedule sync against the AH API.
-
-Important files:
-- `src/apps/schedule/src/main/kotlin/.../api/controller/ScheduleController.kt`
-- `src/apps/schedule/src/main/kotlin/.../api/facade/ScheduleFacade.kt`
-- `src/apps/schedule/src/main/kotlin/.../api/service/SyncService.kt`
-- `src/apps/schedule/src/main/kotlin/.../clients/gql/GqlClient.kt`
-- `src/apps/schedule/src/main/kotlin/.../clients/idp/IdpClient.kt`
-
-Notable behavior:
-- `/v1/raw-request/*` is explicitly unauthenticated in config.
-- `SyncService` converts DB/API shifts into CRUD buckets and emits `SyncStatusResponse`.
+See [schedule.md](schedule.md): fetching the schedule from AH, storing it and reporting changes.
 
 ## `calendar`
 Owns CalDAV state and event writing.

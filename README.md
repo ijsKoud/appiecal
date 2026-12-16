@@ -7,7 +7,7 @@ This is a rewrite on [kotlin-monorepo-template](https://github.com/ijsKoud/kotli
 | Service | Does | Status |
 |---|---|---|
 | `apps/idp` | Azure Entra login and tokens, refreshed in the background | [docs/idp.md](docs/idp.md) |
-| `apps/schedule` | AH schedule retrieval | empty scaffold |
+| `apps/schedule` | AH schedule retrieval and storage | [docs/schedule.md](docs/schedule.md) |
 | `apps/calendar` | CalDAV credentials and events | empty scaffold |
 | `apps/sync` | orchestrates the three above | empty scaffold |
 
