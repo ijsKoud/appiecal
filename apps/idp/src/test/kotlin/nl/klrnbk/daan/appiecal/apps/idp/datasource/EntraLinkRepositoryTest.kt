@@ -1,32 +1,13 @@
 package nl.klrnbk.daan.appiecal.apps.idp.datasource
 
+import nl.klrnbk.daan.appiecal.apps.idp.PostgresIntegrationTest
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection
-import org.testcontainers.junit.jupiter.Container
-import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.postgresql.PostgreSQLContainer
 import java.time.Instant
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@SpringBootTest(
-    properties = [
-        "spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example/application/o/test/",
-        "spring.security.oauth2.resourceserver.jwt.audiences=test-client",
-        "appiecal.idp.encryption-key=AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
-    ],
-)
-@Testcontainers(disabledWithoutDocker = true)
-class EntraLinkRepositoryTest {
-    companion object {
-        @Container
-        @ServiceConnection
-        @JvmStatic
-        val postgres = PostgreSQLContainer("postgres:17-alpine")
-    }
-
+class EntraLinkRepositoryTest : PostgresIntegrationTest() {
     @Autowired lateinit var repository: EntraLinkRepository
 
     @BeforeTest
