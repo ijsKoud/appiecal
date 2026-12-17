@@ -12,10 +12,10 @@ class SyncApplicationTest : PostgresIntegrationTest() {
     fun contextLoads() {}
 
     @Test
-    fun `the service token asks for both scopes the service routes need`() {
+    fun `the service token asks for the scope that brings the service-account scope`() {
         // Authentik adds a scope only when it is asked for; without the second one every service route answers 403.
         assertEquals(
-            setOf("klrnbk:appiecal", "goauthentik.io/service-account"),
+            setOf("klrnbk:appiecal", "scope"),
             registrations.findByRegistrationId("appiecal")!!.scopes,
         )
     }

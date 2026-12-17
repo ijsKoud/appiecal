@@ -65,11 +65,11 @@ spec:
           containers:
             - name: trigger
               image: curlimages/curl
-              # TOKEN: a client-credentials token that asks for both scopes, see service-tokens.md
+              # TOKEN: a client-credentials token that asks for `scope`, see service-tokens.md
               args: ["-sf", "-X", "POST", "-H", "Authorization: Bearer $(TOKEN)", "http://sync/v1/sync/automatic/trigger"]
 ```
 
-The CronJob gets its token as described in [service-tokens.md](service-tokens.md): it must ask for the scopes `klrnbk:appiecal` and `goauthentik.io/service-account`.
+The CronJob gets its token as described in [service-tokens.md](service-tokens.md): it must ask for the scopes `klrnbk:appiecal` and `scope`.
 
 ## Configuration
 
@@ -87,7 +87,7 @@ The schema is managed by Flyway. Locally: copy `local/.env.example`, export it, 
 ## Deploying
 
 1. Create a Postgres for the service and set the variables above (homelab-gitops).
-2. In Authentik: see [service-tokens.md](service-tokens.md) (`M2M_*`, the application bindings, and requesting both scopes).
+2. In Authentik: see [service-tokens.md](service-tokens.md) (`M2M_*`, the application bindings, and requesting `scope`).
 3. The service forwards its token through schedule to idp, so all services must accept the same token: the same `OIDC_AUDIENCE`.
 4. Add the CronJob above. Run one replica of sync.
 5. Flyway creates the schema on first start.
