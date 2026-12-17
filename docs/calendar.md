@@ -71,7 +71,7 @@ The schema is managed by Flyway (`src/main/resources/db/migration`). Locally: `d
 ## Deploying
 
 1. Set the variables from the table above on the deployment (homelab-gitops). Generate `APPIECAL_ENCRYPTION_KEY` fresh and keep it; the old local key was committed publicly and must not be reused.
-2. In Authentik, give the calendar API the scope `klrnbk:appiecal` (renamed from the old scope). Every caller, such as `sync`, must request it; event routes also need a service account token.
+2. In Authentik, give the calendar API the scope `klrnbk:appiecal` (renamed from the old scope). Every caller, such as `sync`, must request it (and the service-account scope: see [service-tokens.md](service-tokens.md)); event routes also need a service account token.
 3. For Google: create an OAuth client in the Google Cloud console, enable the Google Calendar API, register `GOOGLE_REDIRECT_URI` as an authorized redirect URI, then set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI`.
 4. Flyway creates the schema on first start; the database only needs to exist.
 
