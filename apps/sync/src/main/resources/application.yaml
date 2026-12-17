@@ -3,3 +3,38 @@ server.port: 8080
 management:
   endpoint.health.probes.enabled: true # /actuator/health/{liveness,readiness} for the k8s probes
   endpoints.web.exposure.include: health
+
+spring:
+  datasource: # credentials stay out of the URL: drivers and pools log the URL
+    url: ${JDBC_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa.hibernate.ddl-auto: validate # the schema belongs to Flyway
+  http.client: # nothing the sync calls may hold up the run for long
+    connect-timeout: 5s
+    read-timeout: 30s
+  security.oauth2:
+    resourceserver.jwt:
+      issuer-uri: ${OIDC_ISSUER_URI}
+      audiences: ${OIDC_AUDIENCE}
+    client: # this service's own identity (an Authentik service account) for calling schedule and calendar
+      registration.appiecal:
+        provider: authentik
+        client-id: ${M2M_CLIENT_ID}
+        client-secret: ${M2M_CLIENT_SECRET}
+        authorization-grant-type: client_credentials
+        scope: klrnbk:appiecal
+      provider.authentik.token-uri: ${OIDC_TOKEN_URI}
+
+klrnbk.swagger:
+  title: sync-service
+  description: Keeps users' calendars in step with their AH schedule.
+
+appiecal.sync:
+  schedule-url: ${SCHEDULE_URL} # base url of the schedule service
+  calendar-url: ${CALENDAR_URL} # base url of the calendar service
+  window-weeks: 4
+  store: # AH's public store information
+    url: https://www.ah.nl
+    user-agent: ${AH_STORE_USER_AGENT:Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0}
+    client-version: ${AH_STORE_CLIENT_VERSION:1.18.6}
