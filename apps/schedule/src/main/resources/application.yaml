@@ -3,3 +3,21 @@ server.port: 8080
 management:
   endpoint.health.probes.enabled: true # /actuator/health/{liveness,readiness} for the k8s probes
   endpoints.web.exposure.include: health
+
+spring:
+  datasource: # credentials stay out of the URL: drivers and pools log the URL
+    url: ${JDBC_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa.hibernate.ddl-auto: validate # the schema belongs to Flyway
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${OIDC_ISSUER_URI}
+    audiences: ${OIDC_AUDIENCE}
+
+klrnbk.swagger:
+  title: schedule-service
+  description: Fetches the user's schedule from AH and keeps our copy of it.
+
+appiecal.schedule:
+  idp-url: ${IDP_URL} # base url of the idp service
+  ah-url: ${AH_URL:https://api-external.ah.technology}
