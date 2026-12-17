@@ -53,7 +53,7 @@ The schema is managed by Flyway (`src/main/resources/db/migration`). Locally: `d
 ## Deploying
 
 1. Create a Postgres for the service and set the variables above on the deployment (homelab-gitops).
-2. In Authentik, give the API the scope `klrnbk:appiecal` (renamed from `https://klrnbk.nl/projects/appiecal:use`). Whoever calls `POST /v1/sync/{userId}` needs a service account with it.
+2. In Authentik, give the API the scope `klrnbk:appiecal` (renamed from `https://klrnbk.nl/projects/appiecal:use`). Whoever calls `POST /v1/sync/{userId}` needs a token as described in [service-tokens.md](service-tokens.md), with it.
 3. The service forwards the caller's token to the idp service, so both must accept the same token: the same `OIDC_AUDIENCE`.
 4. Flyway creates the schema on first start; the database only needs to exist.
 

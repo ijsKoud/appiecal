@@ -59,7 +59,7 @@ The schema is managed by Flyway (`src/main/resources/db/migration`). Locally: `d
 ## Deploying
 
 1. Create a Postgres for the service and set the variables above on the deployment (homelab-gitops). Generate `APPIECAL_ENCRYPTION_KEY` fresh.
-2. In Authentik, give the API the scope `klrnbk:appiecal` (renamed from `https://klrnbk.nl/projects/appiecal:use`). `schedule` and the CronJob need a service account with that scope.
+2. In Authentik, give the API the scope `klrnbk:appiecal` (renamed from `https://klrnbk.nl/projects/appiecal:use`). `schedule` and the CronJob need a token with that scope and the service-account scope: see [service-tokens.md](service-tokens.md).
 3. Add the CronJob above, calling `POST /v1/token/refresh-expiring` with the service account's token.
 4. Flyway creates the schema on first start; the database only needs to exist.
 

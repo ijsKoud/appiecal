@@ -23,7 +23,7 @@ spring:
         client-id: ${M2M_CLIENT_ID}
         client-secret: ${M2M_CLIENT_SECRET}
         authorization-grant-type: client_credentials
-        scope: klrnbk:appiecal
+        scope: klrnbk:appiecal,scope # asking for `scope` makes Authentik add goauthentik.io/service-account, which the service routes need
       provider.authentik.token-uri: ${OIDC_TOKEN_URI}
 
 klrnbk.swagger:
